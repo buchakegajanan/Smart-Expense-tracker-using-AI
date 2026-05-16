@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trips & Sharing | SmartSpend AI</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <div class="logo-area"><i data-lucide="wallet"></i><span>SmartSpend</span></div>
+            <nav class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i> Dashboard</a></li>
+                <li class="nav-item"><a href="expenses.html" class="nav-link"><i data-lucide="receipt"></i> Expenses</a></li>
+                <li class="nav-item"><a href="trips.html" class="nav-link active"><i data-lucide="plane"></i> Trips</a></li>
+                <li class="nav-item"><a href="budgets.html" class="nav-link"><i data-lucide="pie-chart"></i> Budgets</a></li>
+                <li class="nav-item"><a href="analytics.html" class="nav-link"><i data-lucide="trending-up"></i> Analytics</a></li>
+                <li class="nav-item"><a href="reports.html" class="nav-link"><i data-lucide="file-text"></i> Reports</a></li>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="settings.html" class="nav-link"><i data-lucide="settings"></i> Settings</a>
+                <button onclick="logout()" class="nav-link" style="width:100%; background:transparent; border:none; cursor:pointer;">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h1>Trips & Group Sharing</h1>
+                <button class="btn btn-primary" onclick="openTripModal()">
+                    <i data-lucide="plus"></i> New Trip
+                </button>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+                <div class="card glass">
+                    <h3>Active Trips</h3>
+                    <div id="tripList" style="margin-top: 1rem;">
+                        <div style="text-align: center; color: var(--text-muted-dark); padding: 2rem;">Loading trips...</div>
+                    </div>
+                </div>
+
+                <div id="tripDetails" class="card glass" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h2 id="activeTripName">Trip Name</h2>
+                            <p id="activeTripDates" style="color: var(--text-muted-dark);">Dates</p>
+                        </div>
+                        <div style="display:flex; gap:0.5rem;">
+                             <button class="btn glass text-danger" onclick="deleteActiveTrip()"><i data-lucide="trash-2"></i></button>
+                             <button class="btn glass" onclick="openAddMemberModal()"><i data-lucide="user-plus"></i> Add Member</button>
+                             <button class="btn btn-primary" onclick="openTripExpenseModal()"><i data-lucide="plus"></i> Add Expense</button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem;">
+                        <div class="card glass" style="background: rgba(255,255,255,0.02);">
+                            <p style="font-size: 0.875rem;">Total Spent</p>
+                            <h3 id="tripTotalAmount">₹0.00</h3>
+                        </div>
+                        <div class="card glass" style="background: rgba(255,255,255,0.02);">
+                            <p style="font-size: 0.875rem;">Your Share</p>
+                            <h3 id="tripUserShare">₹0.00</h3>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 2rem;">Settlements</h3>
+                    <div id="settlementList" style="margin-top: 1rem;"></div>
+
+                    <h3 style="margin-top: 2rem;">Expenses</h3>
+                    <table class="data-table" style="margin-top: 1rem;">
+                        <thead>
+                            <tr>
+                                <th>Paid By</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tripExpensesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Trip Modal -->
+    <div id="tripModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card glass" style="width:100%; max-width:500px; padding:2rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1.5rem;">
+                <h2>New Trip</h2>
+                <button onclick="closeTripModal()" style="background:transparent; border:none; color:white; cursor:pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <form id="tripForm">
+                <div class="form-group">
+                    <label>Trip Name</label>
+                    <input type="text" id="tripName" class="form-control" placeholder="e.g. Goa Trip" required>
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <input type="text" id="tripDest" class="form-control" placeholder="e.g. South Goa">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="tripStart" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" id="tripEnd" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Total Budget (₹)</label>
+                    <input type="number" id="tripBudget" class="form-control" value="0">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Create Trip</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="addMemberModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card glass" style="width:100%; max-width:420px; padding:2rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1.5rem;">
+                <h2>Add Member</h2>
+                <button onclick="closeAddMemberModal()" style="background:transparent; border:none; color:white; cursor:pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <form id="addMemberForm">
+                <div class="form-group">
+                    <label>Member Email</label>
+                    <input type="email" id="memberEmail" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Add Member</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Trip Expense Modal -->
+    <div id="tripExpenseModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card glass" style="width:100%; max-width:520px; padding:2rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1.5rem;">
+                <h2>Add Expense</h2>
+                <button onclick="closeTripExpenseModal()" style="background:transparent; border:none; color:white; cursor:pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <form id="tripExpenseForm">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="tripExpTitle" class="form-control" placeholder="Dinner, Taxi, etc." required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="tripExpAmount" class="form-control" min="0" step="0.01" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="tripExpDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="tripExpCategory" class="form-control">
+                        <option value="">Select category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="tripExpMethod" class="form-control">
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Add Expense</button>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay { display: flex; backdrop-filter: blur(4px); }
+    </style>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/trips.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

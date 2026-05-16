@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | SmartSpend AI</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar glass">
+            <div class="logo-area"><i data-lucide="wallet"></i><span>SmartSpend</span></div>
+            <nav class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i> Dashboard</a></li>
+                <li class="nav-item"><a href="expenses.html" class="nav-link"><i data-lucide="receipt"></i> Expenses</a></li>
+                <li class="nav-item"><a href="trips.html" class="nav-link"><i data-lucide="plane"></i> Trips</a></li>
+                <li class="nav-item"><a href="budgets.html" class="nav-link"><i data-lucide="pie-chart"></i> Budgets</a></li>
+                <li class="nav-item"><a href="analytics.html" class="nav-link"><i data-lucide="trending-up"></i> Analytics</a></li>
+                <li class="nav-item"><a href="reports.html" class="nav-link active"><i data-lucide="file-text"></i> Reports</a></li>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h1>Financial Reports</h1>
+            </header>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+                <div class="card glass animate-fade">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="glass" style="padding: 1rem; border-radius: 12px; color: #ef4444;"><i data-lucide="file-type" style="width: 32px; height: 32px;"></i></div>
+                        <div>
+                            <h3>PDF Statement</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-muted-dark);">Download a beautiful PDF summary of your expenses.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Month</label>
+                        <input type="month" id="pdfMonth" class="form-control">
+                    </div>
+                    <button class="btn btn-primary" onclick="exportReport('pdf')" style="width: 100%; justify-content: center;">
+                        <i data-lucide="download"></i> Generate PDF
+                    </button>
+                </div>
+
+                <div class="card glass animate-fade" style="animation-delay: 0.1s;">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="glass" style="padding: 1rem; border-radius: 12px; color: #10b981;"><i data-lucide="file-spreadsheet" style="width: 32px; height: 32px;"></i></div>
+                        <div>
+                            <h3>Excel Data Export</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-muted-dark);">Export all your raw data to a spreadsheet.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Range</label>
+                        <select id="excelRange" class="form-control">
+                            <option value="all">All Time</option>
+                            <option value="year">Current Year</option>
+                            <option value="month">Current Month</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="exportReport('excel')" style="width: 100%; justify-content: center;">
+                        <i data-lucide="download"></i> Export to Excel
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function exportReport(type) {
+            const btn = event.currentTarget;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader" class="animate-spin"></i> Processing...';
+            lucide.createIcons();
+            
+            try {
+                const token = localStorage.getItem('token');
+                let endpoint = type === 'pdf' ? '/reports/export/pdf' : '/reports/export/excel';
+                
+                // Construct URL with query params
+                const params = new URLSearchParams();
+                if(type === 'pdf') params.append('month', document.getElementById('pdfMonth').value);
+                else params.append('range', document.getElementById('excelRange').value);
+
+                const response = await fetch(`http://localhost:5000/api${endpoint}?${params}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `SmartSpend_Report_${new Date().getTime()}.${type === 'pdf' ? 'pdf' : 'xlsx'}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    showNotification('Report downloaded successfully!');
+                } else {
+                    throw new Error('Export failed');
+                }
+            } catch (e) {
+                showNotification('Failed to generate report', 'error');
+            } finally {
+                btn.innerHTML = originalContent;
+                lucide.createIcons();
+            }
+        }
+        lucide.createIcons();
+    </script>
+</body>
+</html>

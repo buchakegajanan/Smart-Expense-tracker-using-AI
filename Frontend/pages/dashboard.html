@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SmartSpend AI</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area"><i data-lucide="zap"></i><span>SmartSpend</span></div>
+            <nav class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i data-lucide="layout-grid"></i> Dashboard</a></li>
+                <li class="nav-item"><a href="expenses.html" class="nav-link"><i data-lucide="credit-card"></i> Expenses</a></li>
+                <li class="nav-item"><a href="trips.html" class="nav-link"><i data-lucide="map"></i> Trips</a></li>
+                <li class="nav-item"><a href="budgets.html" class="nav-link"><i data-lucide="pie-chart"></i> Budgets</a></li>
+                <li class="nav-item"><a href="analytics.html" class="nav-link"><i data-lucide="bar-chart-3"></i> Analytics</a></li>
+                <li class="nav-item"><a href="reports.html" class="nav-link"><i data-lucide="file-spreadsheet"></i> Reports</a></li>
+            </nav>
+            <div class="sidebar-footer" style="padding-top: 2rem; border-top: 1px solid var(--border);">
+                <a href="settings.html" class="nav-link"><i data-lucide="settings"></i> Settings</a>
+                <button onclick="logout()" class="nav-link" style="width:100%; background:transparent; border:none; cursor:pointer; text-align:left;">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="page-title">
+                    <h1 id="welcomeText">Welcome back, User!</h1>
+                    <p>Here's your financial summary for this month.</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button class="btn btn-glass" onclick="window.location.href='reports.html'"><i data-lucide="download"></i> Reports</button>
+                    <button class="btn btn-primary" onclick="window.location.href='expenses.html'"><i data-lucide="plus"></i> New Expense</button>
+                </div>
+            </header>
+
+            <!-- Productivity Bar -->
+            <div class="card" style="margin-bottom: 2rem; background: rgba(56, 189, 248, 0.03); border: 1px dashed var(--border-hover);">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; gap: 2rem;">
+                        <div style="cursor:pointer;" onclick="window.location.href='expenses.html'">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Add Expense</p>
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.25rem;">
+                                <i data-lucide="plus-circle" style="width:16px; color:var(--primary);"></i>
+                                <span style="font-weight:600;">Quick Track</span>
+                            </div>
+                        </div>
+                        <div style="cursor:pointer;" onclick="window.location.href='trips.html'">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Group Trip</p>
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.25rem;">
+                                <i data-lucide="users" style="width:16px; color:var(--secondary);"></i>
+                                <span style="font-weight:600;">New Share</span>
+                            </div>
+                        </div>
+                        <div style="cursor:pointer;" onclick="window.location.href='budgets.html'">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Monthly Goal</p>
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.25rem;">
+                                <i data-lucide="target" style="width:16px; color:var(--accent);"></i>
+                                <span style="font-weight:600;">Set Budget</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="aiInsight" class="glass" style="padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.875rem; color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="sparkles" style="width: 14px;"></i>
+                        <span>AI: Spending is 5% lower than last week!</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="card stat-card animate-slide-up">
+                    <div class="stat-icon" style="color: var(--primary); background: rgba(56, 189, 248, 0.1);"><i data-lucide="wallet"></i></div>
+                    <p class="stat-label">Total Expenses</p>
+                    <h2 id="totalBalance" class="stat-value">Rs. 0</h2>
+                    <div id="balanceTrend" class="stat-trend" style="font-size: 0.875rem; margin-top: 0.75rem;"></div>
+                </div>
+                <div class="card stat-card animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="stat-icon" style="color: var(--secondary); background: rgba(45, 212, 191, 0.1);"><i data-lucide="target"></i></div>
+                    <p class="stat-label">Budget Progress</p>
+                    <h2 id="monthlyIncome" class="stat-value">Rs. 0</h2>
+                    <div style="margin-top: 1rem; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden;">
+                        <div id="budgetProgressBar" style="width: 0%; height: 100%; background: var(--secondary); transition: width 1s;"></div>
+                    </div>
+                </div>
+                <div class="card stat-card animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="stat-icon" style="color: var(--accent); background: rgba(244, 114, 182, 0.1);"><i data-lucide="bell"></i></div>
+                    <p class="stat-label">Alerts & Notifications</p>
+                    <h2 id="activeBudgets" class="stat-value">0</h2>
+                    <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.5rem;">Unread updates</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 1.5rem; margin-top: 1.5rem;">
+                <!-- Spending Trend Fix -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>Spending Trend</h3>
+                        <div class="btn-glass" style="padding: 0.25rem 0.5rem; border-radius: 8px; font-size: 0.75rem;">Last 30 Days</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="spendingChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Category Breakdown</h3>
+                    <div style="height: 220px; margin: 1.5rem 0; position: relative;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div id="categoryLegend" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3>Recent Transactions</h3>
+                    <button class="btn btn-glass btn-sm" onclick="window.location.href='expenses.html'">View All</button>
+                </div>
+                <div id="recentTransactions"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
