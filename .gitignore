@@ -1,0 +1,19 @@
+# .NET build output
+Backend/ExpenseTrackerAPI/bin/
+Backend/ExpenseTrackerAPI/obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio cache folders
+.vs/
+
+# Rider files
+.idea/
+
+# system files
+.DS_Store
+Thumbs.db
